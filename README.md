@@ -1,29 +1,27 @@
-# Indonesian Car Modification Simulator
+# Indonesian Car Modification Simulator V2.0
 
-Prototipe web 3D untuk simulasi modifikasi tampilan mobil.
+## Model awal
+- Toyota Avanza — MPV
+- Toyota Innova Zenix — Large MPV
+- Honda Brio — Hatchback
+- Honda Civic — Sport Sedan
+- Mitsubishi Xpander — Crossover MPV
 
-## Menjalankan lokal
-- Buka folder ini dengan VS Code.
-- Jalankan `index.html` melalui ekstensi Live Server, atau unggah ke GitHub Pages.
-- Koneksi internet diperlukan untuk memuat Three.js dari jsDelivr.
+Versi ini menggunakan geometri Three.js parametrik yang membedakan proporsi dan siluet tiap tipe mobil, serta opsi komponen visual yang dapat diganti.
 
-## Deploy ke GitHub Pages
-1. Buat repository baru di GitHub.
-2. Upload `index.html` dan `README.md` ke root repository.
-3. Buka **Settings → Pages**.
-4. Pada **Build and deployment**, pilih **Deploy from a branch**.
-5. Pilih branch `main` dan folder `/ (root)`, lalu Save.
-6. Tunggu proses deployment. URL situs akan tampil di halaman Pages.
+## Fitur
+- Rotasi 3D dan zoom
+- Warna bodi dan kaca
+- Model/warna velg dan warna kaliper
+- Headlamp, grill, spoiler, fender
+- Tulisan custom pada kaca depan dan bodi samping
+- Simpan build di browser
+- Export PNG
 
-## Fitur prototipe
-- Pilihan merek: Toyota, Honda, Mitsubishi, Hyundai, Kia, Mazda.
-- Pilihan model dari katalog awal.
-- Rotasi 3D dengan drag dan zoom dengan scroll.
-- Pilihan warna bodi dan kaca.
-- Velg, warna velg, kaliper, spoiler, fender, grill, dan headlamp.
-- Tulisan custom kaca depan dan panel samping.
-- Simpan konfigurasi di localStorage browser.
-- Export PNG dari tampilan 3D saat ini.
+## Deploy GitHub Pages
+Upload `index.html` dan `README.md` ke root repository. Di Settings > Pages pilih Deploy from a branch, branch `main`, folder `/(root)`, lalu Save.
 
-## Catatan
-Model kendaraan pada versi ini adalah bentuk 3D generik yang parameternya menyesuaikan kategori model. Belum merupakan replika 3D akurat setiap varian mobil. Aset model 3D spesifik dan komponen aftermarket detail dapat ditambahkan pada pengembangan berikutnya.
+Three.js dimuat dari CDN jsDelivr sehingga perlu koneksi internet.
+
+## Batasan
+Model adalah bentuk 3D parametrik buatan untuk prototipe, bukan replika CAD/OEM presisi tiap varian. Untuk detail realistis tingkat game komersial, tahap berikutnya membutuhkan aset kendaraan GLB/GLTF berlisensi dan komponen aftermarket yang dibuat/di-fit secara khusus.
