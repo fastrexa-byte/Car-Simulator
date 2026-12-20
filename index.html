@@ -201,10 +201,20 @@ async function tryLoadVehicleAsset(token){
  gltfLoader.load(path,gltf=>{
   if(token!==assetLoadToken)return;
   const root=gltf.scene;
+  // Normalize vehicle forward axis: the garage camera expects vehicle length
+  // along Z (front = +Z, rear = -Z). Some authored GLBs, including the Civic,
+  // are built lengthwise along X. Rotate those models before scaling/centering.
   root.updateMatrixWorld(true);
+  let bounds=new THREE.Box3().setFromObject(root);
+  let size=bounds.getSize(new THREE.Vector3());
+  const axisRotated=size.x>size.z*1.15;
+  if(axisRotated){
+   root.rotation.y=-Math.PI/2; // original +X front becomes garage +Z front
+   root.updateMatrixWorld(true);
+   bounds=new THREE.Box3().setFromObject(root);
+   size=bounds.getSize(new THREE.Vector3());
+  }
   const stats=applyNamedAssetMaterials(root);
-  const bounds=new THREE.Box3().setFromObject(root);
-  const size=bounds.getSize(new THREE.Vector3());
   const maxDim=Math.max(size.x,size.y,size.z);
   if(!Number.isFinite(maxDim)||maxDim<=0){
    $('status').textContent='GLB terbaca, tetapi ukuran model tidak valid.';
@@ -224,7 +234,7 @@ async function tryLoadVehicleAsset(token){
   if(stats.bodyCount===0){
    $('status').textContent=`GLB dimuat (${stats.meshCount} mesh), tetapi mesh bodi tidak dikenali. Periksa nama mesh BODY_PAINT.`;
   } else {
-   $('status').textContent=`GLB berhasil dimuat: ${stats.meshCount} mesh · ${stats.bodyCount} mesh bodi · ${stats.glassCount} mesh kaca.`;
+   $('status').textContent=`GLB berhasil dimuat: ${stats.meshCount} mesh · ${stats.bodyCount} mesh bodi · ${stats.glassCount} mesh kaca · sumbu ${axisRotated?'X→Z dikoreksi':'Z sudah sesuai'}.`;
   }
  },undefined,error=>{
   console.error('GLB load failed:',path,error);
@@ -261,7 +271,7 @@ function renderOptions(){
 $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderOptions()});
 let theta=.72,phi=1.05,dist=9;
 function cameraSet(){camera.position.set(dist*Math.sin(phi)*Math.sin(theta),dist*Math.cos(phi),dist*Math.sin(phi)*Math.cos(theta));camera.lookAt(0,1,0)}
-function preset(v){theta=v==='front'?0:v==='side'?Math.PI/2:v==='rear'?Math.PI:0;phi=v==='top'?.12:1.20;dist=v==='top'?11:9;cameraSet();$('hud').textContent='GARAGE · '+v.toUpperCase()}
+function preset(v){theta=v==='front'?0:v==='side'?Math.PI/2:v==='rear'?Math.PI:0;phi=v==='top'?0.035:1.20;dist=v==='top'?11:9;cameraSet();$('hud').textContent='GARAGE · '+v.toUpperCase()}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.remove('active'));b.classList.add('active');preset(b.dataset.view)});
 $('resetView').onclick=()=>{theta=.72;phi=1.05;dist=9;cameraSet()};
 let dragging=false,lx=0,ly=0;const canvas=$('canvas');
