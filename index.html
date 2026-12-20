@@ -40,9 +40,17 @@ input[type=color]{width:100%;height:39px;border:1px solid var(--line);border-rad
  <div class="notice">V3.1 siap memuat model GLB dari folder assets/cars. Jika file belum tersedia, preview geometri tetap digunakan. Untuk penggantian komponen independen, aset perlu memiliki mesh terpisah dan nama node sesuai panduan README.</div>
  </section>
 </aside></main>
+ <script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+ </script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const $=id=>document.getElementById(id);
 const catalog={
  Toyota:{
