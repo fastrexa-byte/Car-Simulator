@@ -1,104 +1,189 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ICMS V2.1</title>
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10151e">
+<title>Indonesian Car Modification Simulator V3.0</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#10151e;color:#f4f7fb;font:14px system-ui}header{padding:14px 16px;background:#171f2b;font-weight:800}.sub,small{color:#aab5c4;font-size:11px}main{max-width:1300px;margin:auto;padding:12px;display:grid;grid-template-columns:1.4fr .9fr;gap:12px}.viewer{height:58vh;min-height:320px;background:radial-gradient(#465367,#151c27);border:1px solid #354253;border-radius:14px;overflow:hidden;position:relative}canvas{width:100%;height:100%;display:block}.hint{position:absolute;bottom:9px;left:9px;background:#0009;padding:7px;border-radius:7px;font-size:11px}.panel{background:#1b2430;border:1px solid #354253;border-radius:12px;padding:13px;margin-bottom:10px}h3{font-size:13px;margin:0 0 11px}.row{display:flex;gap:8px}.field{flex:1;min-width:0}.field label,.option label{display:block;color:#aab5c4;font-size:11px;margin-bottom:5px}select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #3b4858;background:#111923;color:white}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs button,button{border:1px solid #3b4858;background:#273342;color:white;padding:9px;border-radius:8px;font-weight:650}.tabs .active,.primary{background:#164e7d;border-color:#55a9ff}.option{margin:12px 0}.swatches{display:flex;gap:9px;flex-wrap:wrap}.swatch{width:29px;height:29px;padding:0;border-radius:50%}.views{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.views button{font-size:12px}.summary{display:grid;grid-template-columns:1fr 1fr;gap:8px}.summary small{display:block}.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}.status{font-size:11px;color:#aab5c4;margin-top:9px}@media(max-width:800px){main{grid-template-columns:1fr}.viewer{height:45vh}}
-</style></head><body>
-<header>INDONESIAN CAR MODIFICATION SIMULATOR <span class="sub">· V2.1 FIXED COMPONENTS</span></header>
-<main><section><div class="viewer" id="viewer"><canvas id="cv"></canvas><div class="hint">Geser untuk memutar · scroll untuk zoom</div></div><div class="views"><button data-view="front">Depan</button><button data-view="side">Samping</button><button data-view="rear">Belakang</button><button data-view="top">Atas</button><button id="rv">Reset View</button></div></section>
-<aside><div class="panel"><h3>01 · PILIH MOBIL</h3><div class="row"><div class="field"><label>Merek</label><select id="brand"></select></div><div class="field"><label>Model</label><select id="model"></select></div></div><p class="sub" id="info"></p></div>
-<div class="panel"><h3>02 · MODIFIKASI</h3><div class="tabs" id="tabs"><button class="active" data-tab="paint">🎨 Cat</button><button data-tab="wheel">◉ Velg & Ban</button><button data-tab="front">💡 Depan</button><button data-tab="body">🚘 Body Kit</button><button data-tab="glass">▣ Kaca</button><button data-tab="text">✎ Tulisan</button></div><div id="options"></div></div>
-<div class="panel"><h3>03 · HASIL</h3><div class="summary"><div><small>Mobil</small><b id="sm"></b></div><div><small>Cat</small><b id="sc"></b></div><div><small>Velg</small><b id="sw"></b></div><div><small>Body kit</small><b id="sk"></b></div></div><div class="actions"><button id="reset">Reset</button><button id="save" class="primary">Simpan</button><button id="png" class="primary">Export PNG</button><button id="saved">Cek Simpanan</button></div><div class="status" id="status">Komponen aktif dan dapat diganti.</div></div></aside></main>
+:root{color-scheme:dark;--bg:#0c1118;--panel:#18212c;--line:#344252;--muted:#a9b5c4;--blue:#55a9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7fb;font:14px/1.45 system-ui,-apple-system,Segoe UI,Arial}
+header{padding:14px 18px;background:#151e29;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:850;letter-spacing:.4px}.sub,.muted{font-size:11px;color:var(--muted)}
+main{max-width:1450px;margin:auto;padding:13px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(310px,.9fr);gap:13px}
+.viewer{height:min(66vh,680px);min-height:340px;position:relative;overflow:hidden;border-radius:15px;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 36%,#46566a,#121923 72%)}
+canvas{width:100%;height:100%;display:block}.hud{position:absolute;top:11px;left:11px;background:#080b10b9;border:1px solid #ffffff1a;border-radius:7px;padding:7px 10px;font-size:11px;letter-spacing:.6px}.hint{position:absolute;bottom:10px;left:10px;background:#080b10c9;padding:7px 10px;border-radius:7px;font-size:11px}
+.views{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.views button,.btn{border:1px solid var(--line);border-radius:9px;background:#253140;color:white;padding:9px 12px;font-weight:650}.active{background:#164d78!important;border-color:var(--blue)!important}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:11px}
+h2{font-size:13px;letter-spacing:.6px;margin:0 0 11px}.row{display:flex;gap:9px}.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}.field label,.option label{font-size:11px;color:var(--muted)}
+select,input[type=text]{width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:#101721;color:white;min-width:0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tabs button{padding:9px 4px;font-size:12px;border:1px solid var(--line);border-radius:9px;background:#253140;color:white;font-weight:650}
+.option{margin:12px 0}.swatches{display:flex;gap:10px;flex-wrap:wrap}.swatch{width:29px;height:29px;border:2px solid #ffffff70;border-radius:50%;padding:0}.swatch.sel{outline:2px solid var(--blue);outline-offset:3px}
+input[type=color]{width:100%;height:39px;border:1px solid var(--line);border-radius:8px;background:#101721}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.summary{display:grid;grid-template-columns:1fr 1fr;gap:9px}.summary small{display:block;color:var(--muted);font-size:11px}.summary strong{font-size:13px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}.actions button{font-size:12px}.primary{background:#1769b1!important;border-color:#318de0!important}
+.status{font-size:11px;color:var(--muted);margin-top:9px;min-height:16px}.notice{font-size:11px;line-height:1.5;color:#c5d0dc;background:#111923;border:1px solid #334254;border-radius:8px;padding:9px;margin-top:10px}
+@media(max-width:850px){main{grid-template-columns:1fr;padding:9px}.viewer{height:47vh;min-height:300px}header{padding:12px}.brand{font-size:13px}}
+</style></head>
+<body>
+<header><div><div class="brand">INDONESIAN CAR MODIFICATION SIMULATOR</div><div class="sub">V3.0 · REALISTIC VEHICLE & MODULAR PARTS</div></div><div class="sub">GENERATION SERIES 2022–2023</div></header>
+<main>
+<section>
+ <div class="viewer" id="viewer"><canvas id="canvas"></canvas><div class="hud" id="hud">GARAGE · FRONT LEFT</div><div class="hint">Geser untuk rotasi 360° · Scroll untuk zoom</div></div>
+ <div class="views"><button class="active" data-view="front">Depan</button><button data-view="side">Samping</button><button data-view="rear">Belakang</button><button data-view="top">Atas</button><button id="resetView">Reset View ↻</button></div>
+</section>
+<aside>
+ <section class="panel"><h2>01 · PILIH KENDARAAN</h2><div class="row"><div class="field"><label>Merek</label><select id="brand"></select></div><div class="field"><label>Model</label><select id="model"></select></div></div><div class="muted" id="modelInfo" style="margin-top:8px"></div></section>
+ <section class="panel"><h2>02 · MODIFIKASI KOMPONEN</h2><div class="tabs" id="tabs">
+ <button class="active" data-tab="paint">🎨 Cat</button><button data-tab="wheel">◉ Velg & Ban</button><button data-tab="front">💡 Depan</button><button data-tab="body">🚘 Body Kit</button><button data-tab="glass">▣ Kaca</button><button data-tab="text">✎ Tulisan</button></div><div id="options"></div></section>
+ <section class="panel"><h2>03 · RINGKASAN BUILD</h2><div class="summary"><div><small>Mobil</small><strong id="sModel"></strong></div><div><small>Cat</small><strong id="sPaint"></strong></div><div><small>Velg</small><strong id="sWheel"></strong></div><div><small>Body kit</small><strong id="sKit"></strong></div></div>
+ <div class="actions"><button class="btn" id="reset">Reset Modifikasi</button><button class="btn primary" id="save">Simpan Build</button><button class="btn primary" id="png">Export PNG</button><button class="btn" id="saved">Cek Simpanan</button></div><div class="status" id="status">Pilih kendaraan dan mulai modifikasi.</div>
+ <div class="notice">V3.0 menggunakan geometri prosedural dengan siluet dan detail berbeda per model, serta komponen modular yang bisa ditukar. Ini belum merupakan replika CAD/OEM presisi. Aset GLB/GLTF khusus akan menjadi tahap berikutnya untuk mencapai realisme game komersial.</div>
+ </section>
+</aside></main>
 <script type="module">
-import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 const $=id=>document.getElementById(id);
-const catalog={Toyota:{Avanza:{type:'mpv',desc:'Avanza · MPV kompak'},'Innova Zenix':{type:'large',desc:'Innova Zenix · MPV besar'}},Honda:{Brio:{type:'hatch',desc:'Brio · hatchback pendek'},Civic:{type:'sedan',desc:'Civic · sedan sporty rendah'}},Mitsubishi:{Xpander:{type:'cross',desc:'Xpander · crossover MPV tinggi'}}};
-const init={brand:'Toyota',model:'Avanza',paint:'#c52b3a',paintName:'Metallic Red',glass:'#182a38',wheel:'5 Spoke',rim:'#c1c7d0',brake:'#d32f3b',head:'LED Blade',grille:'Sport Mesh',spoiler:'Standard',fender:'Standard',frontText:'',sideText:'',textColor:'#ffffff'};
-let s={...init},tab='paint';
-const palette=[['Red','#c52b3a'],['White','#eeeae2'],['Black','#151922'],['Blue','#145aa5'],['Gunmetal','#555e6a'],['Yellow','#e5b52b'],['Green','#185d49'],['Silver','#aeb8c2'],['Orange','#ed702c']];
-const scene=new T.Scene();scene.background=new T.Color('#222c39');const camera=new T.PerspectiveCamera(37,1,.1,100);
-const renderer=new T.WebGLRenderer({canvas:$('cv'),antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.outputColorSpace=T.SRGBColorSpace;
-scene.add(new T.HemisphereLight(0xffffff,0x47515e,2));let sun=new T.DirectionalLight(0xffffff,3);sun.position.set(-5,8,5);sun.castShadow=true;scene.add(sun);let fill=new T.DirectionalLight(0x9dbdff,1);fill.position.set(5,4,-5);scene.add(fill);
-let floor=new T.Mesh(new T.PlaneGeometry(100,100),new T.MeshStandardMaterial({color:0x303946,roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;scene.add(floor);let grid=new T.GridHelper(20,40,0x657181,0x414b59);grid.position.y=-.02;scene.add(grid);
-const car=new T.Group();scene.add(car);const mat=(c,r=.4,m=.2)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-function box(p,w,h,d,x,y,z,m){let o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
-function profile(points,width,material){let sh=new T.Shape();sh.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)sh.lineTo(points[i][0],points[i][1]);sh.closePath();let g=new T.ExtrudeGeometry(sh,{depth:width,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.035,bevelThickness:.035});let o=new T.Mesh(g,material);o.rotation.y=Math.PI/2;o.position.x=-width/2;o.castShadow=true;o.receiveShadow=true;car.add(o);return o}
-function wheel(x,z,scale){let g=new T.Group();g.position.set(x,.61,z);g.scale.setScalar(scale);car.add(g);
- // tire, brake disc and rim are separate. Wheel face points outward along X.
- let tire=new T.Mesh(new T.CylinderGeometry(.56,.56,.30,48),mat('#11151a',.92));tire.rotation.z=Math.PI/2;g.add(tire);
- let disc=new T.Mesh(new T.CylinderGeometry(.315,.315,.315,48),mat('#a0a8b1',.27,.8));disc.rotation.z=Math.PI/2;g.add(disc);
- let rim=new T.Mesh(new T.CylinderGeometry(.405,.405,.33,48),mat(s.rim,.22,.88));rim.rotation.z=Math.PI/2;g.add(rim);
- // Put spokes on the visible outside face (x = +/- 0.18), not buried inside the rim.
- const face=Math.sign(x)*.185, count=s.wheel==='Mesh'?12:s.wheel==='Racing 6 Spoke'?6:s.wheel==='Deep Dish'?5:5;
- for(let i=0;i<count;i++){let a=i*2*Math.PI/count;let sp=box(g,.055,.34,.075,face,Math.sin(a)*.17,Math.cos(a)*.17,mat(s.rim,.2,.9));sp.rotation.x=-a;}
- let hub=new T.Mesh(new T.CylinderGeometry(.095,.095,.36,24),mat('#d4d9df',.2,.8));hub.rotation.z=Math.PI/2;g.add(hub);
- // caliper visible on disc edge
- box(g,.105,.20,.13,face*.88,.20,.13,mat(s.brake,.3,.5));
- if(s.wheel==='Deep Dish'){let lip=new T.Mesh(new T.TorusGeometry(.37,.035,8,48),mat('#e0e4e8',.2,.9));lip.rotation.y=Math.PI/2;lip.position.x=face;g.add(lip)}
+const catalog={
+ Toyota:{
+  Avanza:{year:'2022–sekarang',type:'mpv',desc:'MPV kompak · generasi terbaru 2022+'},
+  'Innova Zenix':{year:'2023–sekarang',type:'large',desc:'MPV besar · generasi Zenix 2023+'}
+ },
+ Honda:{
+  Brio:{year:'2018–sekarang',type:'hatch',desc:'Hatchback · facelift generasi kedua 2018+'},
+  Civic:{year:'2022–sekarang',type:'sedan',desc:'Sport sedan · generasi ke-11 2022+'}
+ },
+ Mitsubishi:{Xpander:{year:'2022–sekarang',type:'cross',desc:'Crossover MPV · facelift 2022+'}}
+};
+const initial={brand:'Toyota',model:'Avanza',paint:'#c52b3a',paintName:'Metallic Red',glass:'#1b2b38',wheel:'Twin 5 Spoke',rim:'#c4cbd4',tire:'Street',brake:'#d32f3b',head:'LED Projector',grille:'Sport Mesh',spoiler:'Standard',fender:'Standard',mirror:'Standard',frontText:'',sideText:'',textColor:'#ffffff'};
+let state={...initial},tab='paint';
+const palette=[['Metallic Red','#c52b3a'],['Pearl White','#eeeae2'],['Midnight Black','#151922'],['Electric Blue','#145aa5'],['Gunmetal','#555e6a'],['Racing Yellow','#e5b52b'],['Forest Green','#185d49'],['Silver','#aeb8c2'],['Orange','#ed702c']];
+const scene=new THREE.Scene();scene.background=new THREE.Color('#202a37');
+const camera=new THREE.PerspectiveCamera(36,1,.1,100);
+const renderer=new THREE.WebGLRenderer({canvas:$('canvas'),antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+scene.add(new THREE.HemisphereLight(0xffffff,0x46515f,2.1));
+const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(-5,8,6);key.castShadow=true;scene.add(key);
+const rimLight=new THREE.DirectionalLight(0x9fc9ff,1.5);rimLight.position.set(5,4,-5);scene.add(rimLight);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x303946,roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(20,40,0x657181,0x414b59);grid.position.y=-.025;scene.add(grid);
+const car=new THREE.Group();scene.add(car);
+const mat=(c,r=.38,m=.2)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+function addMesh(parent,geo,material,x=0,y=0,z=0,rx=0,ry=0,rz=0){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function box(parent,w,h,d,x,y,z,material,rx=0,ry=0,rz=0){return addMesh(parent,new THREE.BoxGeometry(w,h,d),material,x,y,z,rx,ry,rz)}
+function sideProfile(points,width,material){
+ const shape=new THREE.Shape();shape.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)shape.lineTo(points[i][0],points[i][1]);shape.closePath();
+ const geo=new THREE.ExtrudeGeometry(shape,{depth:width,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.045,bevelThickness:.035,curveSegments:8});
+ return addMesh(car,geo,material,0,0,-width/2,0,0,0);
 }
-function decal(txt,x,y,z,rot,w){if(!txt)return;let c=document.createElement('canvas');c.width=1024;c.height=220;let q=c.getContext('2d');q.fillStyle=s.textColor;q.font='bold 110px Arial';q.textAlign='center';q.textBaseline='middle';q.fillText(txt,512,110,980);let tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;let o=new T.Mesh(new T.PlaneGeometry(w,w*.22),new T.MeshBasicMaterial({map:tx,transparent:true,side:T.DoubleSide}));o.position.set(x,y,z);o.rotation.y=rot;car.add(o)}
-function build(){
- while(car.children.length){let o=car.children[0];car.remove(o);o.traverse?.(n=>{n.geometry?.dispose();if(n.material)(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>m.dispose())})}
- let type=catalog[s.brand][s.model].type;
- const dims={hatch:{L:3.45,W:1.72,H:1.23,wz:1.02,cabL:1.95,roof:1.92,hood:1.02},sedan:{L:4.35,W:1.82,H:1.08,wz:1.30,cabL:2.10,roof:1.80,hood:1.35},mpv:{L:4.05,W:1.78,H:1.40,wz:1.15,cabL:2.48,roof:2.28,hood:1.12},large:{L:4.65,W:1.90,H:1.52,wz:1.48,cabL:2.85,roof:2.55,hood:1.25},cross:{L:4.30,W:1.84,H:1.48,wz:1.32,cabL:2.55,roof:2.34,hood:1.16}}[type];
- let {L,W,H,wz,cabL,roof,hood}=dims,body=mat(s.paint,.27,.6),glass=mat(s.glass,.14,.12),dark=mat('#11161d'),chrome=mat('#aab4bd',.22,.85);
- // Distinct side-profile silhouette for each body class: hatchback, sedan, MPV, large MPV and crossover.
- let half=L/2, front=half, rear=-half, roofFront=type==='sedan'?.55:type==='hatch'?.72:.75, roofRear=type==='sedan'?.35:type==='hatch'?.78:-.85;
- let pts;
- if(type==='hatch')pts=[[-half,.43],[-half+.08,.85],[-.95,1.02],[-.68,1.60],[.45,1.60],[.92,1.35],[half-.10,1.10],[half,.48]];
- else if(type==='sedan')pts=[[-half,.43],[-half+.05,.82],[-1.55,1.02],[-.75,1.57],[.55,1.57],[1.05,1.20],[half-.10,1.10],[half,.46]];
- else if(type==='large')pts=[[-half,.43],[-half+.05,.94],[-1.75,1.12],[-1.55,2.05],[.95,2.05],[1.55,1.45],[half-.10,1.22],[half,.46]];
- else if(type==='cross')pts=[[-half,.43],[-half+.05,.92],[-1.55,1.10],[-1.35,1.92],[.95,1.92],[1.45,1.42],[half-.10,1.20],[half,.46]];
- else pts=[[-half,.43],[-half+.05,.88],[-1.30,1.08],[-1.10,1.80],[.90,1.80],[1.35,1.32],[half-.10,1.12],[half,.46]];
- profile(pts,W,body);
- // lower sill, bumpers, hood accent and rear hatch/trunk
- box(car,W*1.02,.18,.20,0,.48,half-.02,dark);box(car,W*1.02,.18,.20,0,.48,-half+.02,dark);
- box(car,W*.98,.12,hood,0,1.02,half-hood*.48,body);
- // windows as side panels; their positions and sizes follow each silhouette.
- const winY=type==='sedan'?1.40:type==='large'?1.62:type==='cross'?1.55:1.48;
- for(let side of [-1,1]){
-  let win=box(car,.035,type==='sedan'?.42:type==='large'?.58:.48,cabL*.82,side*(W/2+.012),winY,type==='sedan'?.0:-.05,glass);
-  box(car,.12,.11,.20,side*(W*.55),1.25,.62,body);
-  box(car,.07,.10,L*.68,side*(W*.51),.54,0,type==='cross'?dark:body);
- }
- // windshield and rear glass, headlights and grille
- box(car,W*.72,.36,.04,0,type==='large'?1.75:1.48,half*.48,glass);
- box(car,W*.68,.30,.04,0,type==='large'?1.70:1.40,-half*.48,glass);
- for(let side of [-1,1]){
-  box(car,.34,.14,.055,side*W*.34,.96,half*.49,mat(s.head==='Smoked'?'#34404d':'#e8f5ff'));
-  if(s.head==='LED Blade')box(car,.28,.025,.06,side*W*.34,.93,half*.515,mat('#8fdcff',.18,.5));
-  box(car,.13,.09,.05,side*W*.42,.64,half*.49,mat('#ed4438'));
- }
- box(car,W*.48,.18,.05,0,.78,half*.51,s.grille==='Blackout'?dark:chrome);
- if(s.grille==='Sport Mesh')for(let i=-4;i<=4;i++)box(car,.014,.14,.018,i*W*.052,.78,half*.54,dark);
- box(car,W*.65,.075,.04,0,.91,-half*.51,mat('#b52a35'));
- // wheels: wheel patterns now sit on the outside face and are visibly distinct.
- for(let z of [-wz,wz])for(let side of [-1,1])wheel(side*(W*.51),z,type==='hatch'?.88:1);
- if(s.fender!=='Standard')for(let z of [-wz,wz])for(let side of [-1,1]){let arch=new T.Mesh(new T.TorusGeometry(.61,s.fender==='Widebody'?.105:.055,8,36,Math.PI),mat(s.fender==='Carbon'?'#252b34':s.paint));arch.rotation.z=Math.PI/2;arch.position.set(side*(W*.51+.025),.62,z);car.add(arch)}
- if(s.spoiler!=='Standard'){let ww=s.spoiler==='GT Wing'?1.55:1.12;box(car,ww,.06,.24,0,type==='sedan'?1.28:1.72,-half*.92,dark);if(s.spoiler==='GT Wing'){box(car,.07,.25,.07,-ww*.38,1.48,-half*.90,dark);box(car,.07,.25,.07,ww*.38,1.48,-half*.90,dark)}}
- decal(s.frontText,0,1.48,half*.50+.035,0,W*.65);decal(s.sideText,W*.51+.025,1.02,0,Math.PI/2,.9);
+function makeText(text,x,y,z,rot=0,w=1){if(!text)return;const c=document.createElement('canvas');c.width=1024;c.height=220;const ctx=c.getContext('2d');ctx.fillStyle=state.textColor;ctx.font='bold 112px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,512,110,980);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const obj=addMesh(car,new THREE.PlaneGeometry(w,w*.215),new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide,depthWrite:false}),x,y,z);obj.rotation.y=rot}
+function makeWheel(x,z,scale){
+ const group=new THREE.Group();group.position.set(x,.62,z);group.scale.setScalar(scale);car.add(group);
+ const tireRadius=state.tire==='Sport Low Profile'?.52:state.tire==='Off Road'?.60:.56;
+ const tire=addMesh(group,new THREE.CylinderGeometry(tireRadius,tireRadius,.31,48),mat('#11151a',.93),0,0,0,0,0,Math.PI/2);
+ const disc=addMesh(group,new THREE.CylinderGeometry(.315,.315,.325,48),mat('#9da7b1',.28,.8),0,0,0,0,0,Math.PI/2);
+ const rim=addMesh(group,new THREE.CylinderGeometry(.405,.405,.335,48),mat(state.rim,.2,.9),0,0,0,0,0,Math.PI/2);
+ const count=state.wheel==='Mesh 15 Spoke'?15:state.wheel==='Racing 6 Spoke'?6:state.wheel==='Deep Dish 5 Spoke'?5:10;
+ const face=Math.sign(x)*.19;
+ for(let i=0;i<count;i++){const a=i*2*Math.PI/count;const spoke=box(group,.055,.34,.075,face,Math.sin(a)*.17,Math.cos(a)*.17,mat(state.rim,.2,.9));spoke.rotation.x=-a}
+ const hub=addMesh(group,new THREE.CylinderGeometry(.095,.095,.36,24),mat('#d4d9df',.2,.8),0,0,0,0,0,Math.PI/2);
+ const caliper=box(group,.11,.22,.14,face*.88,.19,.14,mat(state.brake,.28,.5));
+ if(state.wheel==='Deep Dish 5 Spoke'){const lip=addMesh(group,new THREE.TorusGeometry(.37,.035,8,48),mat('#e0e4e8',.2,.9),face,0,0,0,Math.PI/2,0)}
+ if(state.tire==='Off Road'){for(let i=0;i<18;i++){const a=i*Math.PI/9;box(group,.12,.045,.13,Math.sign(x)*.12,Math.sin(a)*.56,Math.cos(a)*.56,mat('#202328',.95)).rotation.x=-a}}
 }
-function summary(){$('sm').textContent=s.brand+' '+s.model;$('sc').textContent=s.paintName;$('sw').textContent=s.wheel;$('sk').textContent=s.spoiler+' / '+s.fender}
-function brands(){$('brand').innerHTML=Object.keys(catalog).map(x=>`<option>${x}</option>`).join('');$('brand').value=s.brand;models()}
-function models(){$('model').innerHTML=Object.keys(catalog[s.brand]).map(x=>`<option>${x}</option>`).join('');$('model').value=s.model;$('info').textContent=catalog[s.brand][s.model].desc}
-$('brand').onchange=()=>{s.brand=$('brand').value;s.model=Object.keys(catalog[s.brand])[0];models();build();summary()};$('model').onchange=()=>{s.model=$('model').value;$('info').textContent=catalog[s.brand][s.model].desc;build();summary()};
-function sel(k,l,vals){return `<div class="option"><label>${l}</label><select data-key="${k}">${vals.map(v=>`<option ${s[k]===v?'selected':''}>${v}</option>`).join('')}</select></div>`}
-function render(){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));let h='';
-if(tab==='paint')h=`<div class="option"><label>Warna bodi</label><div class="swatches">${palette.map(([n,c])=>`<button class="swatch" data-color="${c}" title="${n}" style="background:${c}"></button>`).join('')}</div></div><div class="option"><label>Custom color</label><input type="color" id="cp" value="${s.paint}"></div>`;
-if(tab==='wheel')h=sel('wheel','Model velg',['5 Spoke','Multi Spoke','Mesh','Racing 6 Spoke','Deep Dish'])+sel('rim','Warna velg',['#c1c7d0','#17191d','#d6b35b','#ffffff'])+sel('brake','Warna kaliper',['#d32f3b','#252525','#e2ae27','#1465b7']);
-if(tab==='front')h=sel('head','Headlamp',['LED Blade','Standard','Smoked'])+sel('grille','Grill',['Sport Mesh','Blackout','Chrome']);
-if(tab==='body')h=sel('spoiler','Spoiler',['Standard','Ducktail','GT Wing'])+sel('fender','Fender',['Standard','Widebody','Carbon']);
-if(tab==='glass')h=`<div class="option"><label>Warna kaca</label><div class="swatches">${['#182a38','#303b47','#657985','#101010','#526c76'].map(c=>`<button class="swatch" data-glass="${c}" style="background:${c}"></button>`).join('')}</div></div>`;
-if(tab==='text')h=`<div class="option"><label>Tulisan kaca depan</label><input id="ft" maxlength="24" value="${s.frontText}"></div><div class="option"><label>Tulisan panel samping</label><input id="st" maxlength="24" value="${s.sideText}"></div><div class="option"><label>Warna tulisan</label><input type="color" id="tc" value="${s.textColor}"></div>`;
-$('options').innerHTML=h;$('options').querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{s.paint=b.dataset.color;s.paintName=palette.find(x=>x[1]===s.paint)[0];build();summary();render()});$('options').querySelectorAll('[data-glass]').forEach(b=>b.onclick=()=>{s.glass=b.dataset.glass;build()});$('options').querySelectorAll('[data-key]').forEach(x=>x.onchange=()=>{s[x.dataset.key]=x.value;build();summary()});
-if($('cp'))$('cp').oninput=e=>{s.paint=e.target.value;s.paintName='Custom';build();summary()};if($('ft'))$('ft').oninput=e=>{s.frontText=e.target.value;build()};if($('st'))$('st').oninput=e=>{s.sideText=e.target.value;build()};if($('tc'))$('tc').oninput=e=>{s.textColor=e.target.value;build()}}
-$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
-let theta=.72,phi=1.05,dist=9;function cam(){camera.position.set(dist*Math.sin(phi)*Math.sin(theta),dist*Math.cos(phi),dist*Math.sin(phi)*Math.cos(theta));camera.lookAt(0,.8,0)}
-function preset(v){theta=v==='front'?0:v==='side'?Math.PI/2:v==='rear'?Math.PI:0;phi=v==='top'?.12:1.22;dist=v==='top'?11:9;cam()}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>preset(b.dataset.view));$('rv').onclick=()=>{theta=.72;phi=1.05;dist=9;cam()};
-let drag=false,lx=0,ly=0,cv=$('cv');cv.onpointerdown=e=>{drag=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)};cv.onpointerup=()=>drag=false;cv.onpointercancel=()=>drag=false;cv.onpointermove=e=>{if(!drag)return;theta-=(e.clientX-lx)*.008;phi=Math.max(.22,Math.min(1.5,phi+(e.clientY-ly)*.008));lx=e.clientX;ly=e.clientY;cam()};cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(5,Math.min(15,dist+e.deltaY*.009));cam()},{passive:false});
-function resize(){let r=$('viewer').getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe($('viewer'));
-$('reset').onclick=()=>{s={...init};$('brand').value=s.brand;models();build();summary();render();$('status').textContent='Modifikasi direset.'};
-$('save').onclick=()=>{let a=JSON.parse(localStorage.getItem('icms-v21')||'[]');a.push({...s,date:new Date().toISOString()});localStorage.setItem('icms-v21',JSON.stringify(a));$('status').textContent='Build tersimpan: '+a.length};
-$('saved').onclick=()=>{let a=JSON.parse(localStorage.getItem('icms-v21')||'[]');$('status').textContent=a.length?a.length+' build tersimpan.':'Belum ada build.'};
-$('png').onclick=()=>{renderer.render(scene,camera);let a=document.createElement('a');a.download='ICMS-'+s.brand+'-'+s.model+'.png';a.href=renderer.domElement.toDataURL('image/png');a.click();$('status').textContent='PNG diekspor.'};
-brands();build();summary();render();function animate(){requestAnimationFrame(animate);renderer.render(scene,camera)}resize();cam();animate();
+function buildCar(){
+ while(car.children.length){const o=car.children[0];car.remove(o);o.traverse?.(n=>{n.geometry?.dispose();if(n.material)(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{m.map?.dispose();m.dispose()})})}
+ const type=catalog[state.brand][state.model].type;
+ const dims={
+ hatch:{L:3.48,W:1.72,wz:1.03,profile:[[-1.74,.42],[-1.68,.88],[-1.34,1.12],[-1.04,1.78],[.76,1.78],[1.28,1.32],[1.68,1.12],[1.74,.45]],glassY:1.48,glassH:.46,glassL:1.55},
+ sedan:{L:4.38,W:1.82,wz:1.30,profile:[[-2.19,.42],[-2.12,.88],[-1.65,1.08],[-.83,1.64],[.55,1.64],[1.10,1.23],[1.96,1.10],[2.19,.45]],glassY:1.40,glassH:.40,glassL:1.78},
+ mpv:{L:4.08,W:1.78,wz:1.16,profile:[[-2.04,.42],[-1.98,.90],[-1.52,1.12],[-1.35,1.96],[1.02,1.96],[1.48,1.45],[1.88,1.18],[2.04,.45]],glassY:1.58,glassH:.56,glassL:2.12},
+ large:{L:4.68,W:1.90,wz:1.48,profile:[[-2.34,.42],[-2.28,.98],[-1.82,1.18],[-1.64,2.10],[1.14,2.10],[1.66,1.50],[2.16,1.20],[2.34,.45]],glassY:1.70,glassH:.62,glassL:2.48},
+ cross:{L:4.32,W:1.84,wz:1.32,profile:[[-2.16,.42],[-2.10,.95],[-1.62,1.15],[-1.42,1.96],[1.02,1.96],[1.52,1.48],[1.98,1.20],[2.16,.45]],glassY:1.62,glassH:.56,glassL:2.18}
+ }[type];
+ const {L,W,wz,profile,glassY,glassH,glassL}=dims,half=L/2;
+ const body=mat(state.paint,.25,.62),glass=mat(state.glass,.13,.15),dark=mat('#11161d',.42,.2),chrome=mat('#b9c1ca',.22,.82),rubber=mat('#15191e',.9);
+ sideProfile(profile,W,body);
+ // Front/rear fascia and rocker panels
+ box(car,W*1.02,.20,.24,0,.49,half-.02,dark);box(car,W*1.02,.20,.24,0,.49,-half+.02,dark);
+ box(car,W*.96,.12,.78,0,1.03,half-.42,body);
+ for(const side of [-1,1]){
+  box(car,.07,.12,L*.66,side*(W*.51),.53,0,type==='cross'?dark:body);
+  // door seams, handles, mirrors
+  for(const z of [-.58,.35])box(car,.012,.72,.012,side*(W*.505),.92,z,dark);
+  box(car,.14,.035,.045,side*(W*.515),1.22,.42,chrome);
+  box(car,.18,.12,.20,side*(W*.57),1.32,.72,body);
+  // side glass divided into front/rear panes with B pillar
+  box(car,.035,glassH,glassL*.43,side*(W*.5+.012),glassY,-.18,glass);
+  box(car,.035,glassH,glassL*.39,side*(W*.5+.012),glassY,.72,glass);
+  box(car,.045,glassH+.06,.045,side*(W*.5+.03),glassY,-.18,dark);
+  box(car,.045,glassH+.06,.045,side*(W*.5+.03),glassY,.72,dark);
+  if(state.mirror==='Sport')box(car,.22,.13,.22,side*(W*.58),1.34,.86,dark);
+ }
+ // windshield and rear window panes
+ box(car,W*.76,glassH*.72,.045,0,glassY,half*.48,glass);
+ box(car,W*.72,glassH*.68,.045,0,glassY,-half*.48,glass);
+ // distinct front face, lamps and grille modules
+ for(const side of [-1,1]){
+  const lampMat=mat(state.head==='Smoked LED'?'#394858':'#edf7ff',.15,.28);
+  box(car,.36,.16,.06,side*W*.34,.98,half*.50,lampMat);
+  if(state.head!=='Halogen')box(car,.28,.025,.07,side*W*.34,.94,half*.535,mat('#9ddfff',.16,.45));
+  if(state.head==='Smoked LED')box(car,.20,.035,.075,side*W*.34,1.01,half*.54,mat('#384858'));
+  box(car,.14,.10,.06,side*W*.42,.68,half*.50,mat('#e7433b'));
+ }
+ box(car,W*.48,.19,.065,0,.79,half*.52,state.grille==='Blackout'?dark:chrome);
+ if(state.grille==='Sport Mesh'||state.grille==='Honeycomb')for(let i=-5;i<=5;i++){box(car,.014,.15,.022,i*W*.045,.79,half*.56,dark);if(state.grille==='Honeycomb'&&i%2===0)box(car,.26,.012,.02,i*W*.045,.79,half*.56,dark)}
+ // rear lamp bar, number plates and lower diffuser
+ box(car,W*.66,.085,.05,0,.93,-half*.51,mat('#b92b37'));
+ box(car,.38,.12,.035,0,.68,half*.55,mat('#e3e8ed'));
+ box(car,W*.55,.09,.10,0,.42,-half*.54,dark);
+ // wheels, arch trim and separate fender flares
+ for(const z of [-wz,wz])for(const side of [-1,1]){
+  makeWheel(side*(W*.515),z,type==='hatch'?.9:1);
+  if(state.fender!=='Standard'){const arch=addMesh(car,new THREE.TorusGeometry(.61,state.fender==='Widebody'?.105:.055,8,40,Math.PI),mat(state.fender==='Carbon'?'#252b34':state.paint),side*(W*.515+.025),.62,z,0,0,Math.PI/2)}
+ }
+ // spoiler is independently built and changes geometry
+ if(state.spoiler!=='Standard'){const wingW=state.spoiler==='GT Wing'?1.58:1.16;box(car,wingW,.065,.24,0,type==='sedan'?1.35:1.80,-half*.91,dark);if(state.spoiler==='GT Wing'){box(car,.07,.28,.07,-wingW*.38,1.55,-half*.89,dark);box(car,.07,.28,.07,wingW*.38,1.55,-half*.89,dark)}}
+ makeText(state.frontText,0,glassY,half*.49+.035,0,W*.66);makeText(state.sideText,W*.515+.03,1.02,0,Math.PI/2,.95);
+}
+function summary(){$('sModel').textContent=state.brand+' '+state.model;$('sPaint').textContent=state.paintName;$('sWheel').textContent=state.wheel;$('sKit').textContent=state.spoiler+' / '+state.fender}
+function fillBrands(){$('brand').innerHTML=Object.keys(catalog).map(b=>`<option>${b}</option>`).join('');$('brand').value=state.brand;fillModels()}
+function fillModels(){$('model').innerHTML=Object.keys(catalog[state.brand]).map(m=>`<option>${m}</option>`).join('');if(!catalog[state.brand][state.model])state.model=Object.keys(catalog[state.brand])[0];$('model').value=state.model;$('modelInfo').textContent=catalog[state.brand][state.model].desc+' · '+catalog[state.brand][state.model].year}
+$('brand').onchange=()=>{state.brand=$('brand').value;state.model=Object.keys(catalog[state.brand])[0];fillModels();buildCar();summary()};
+$('model').onchange=()=>{state.model=$('model').value;fillModels();buildCar();summary()};
+function select(key,label,values){return `<div class="option"><label>${label}</label><select data-key="${key}">${values.map(v=>`<option ${state[key]===v?'selected':''}>${v}</option>`).join('')}</select></div>`}
+function renderOptions(){
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));let h='';
+ if(tab==='paint')h=`<div class="option"><label>Warna cat bodi</label><div class="swatches">${palette.map(([n,c])=>`<button class="swatch ${state.paint===c?'sel':''}" data-paint="${c}" title="${n}" style="background:${c}"></button>`).join('')}</div></div><div class="option"><label>Custom color</label><input type="color" id="customPaint" value="${state.paint}"></div>`;
+ if(tab==='wheel')h=select('wheel','Desain velg',['Twin 5 Spoke','Mesh 15 Spoke','Racing 6 Spoke','Deep Dish 5 Spoke'])+select('rim','Warna velg',['#c4cbd4','#17191d','#d6b35b','#ffffff','#a43c42'])+select('tire','Profil ban',['Street','Sport Low Profile','Off Road'])+select('brake','Warna kaliper',['#d32f3b','#252525','#e2ae27','#1465b7','#eeeeee']);
+ if(tab==='front')h=select('head','Desain headlamp',['LED Projector','Halogen','Smoked LED'])+select('grille','Desain grill',['Sport Mesh','Blackout','Chrome','Honeycomb']);
+ if(tab==='body')h=select('spoiler','Spoiler',['Standard','Ducktail','GT Wing'])+select('fender','Fender',['Standard','Widebody','Carbon'])+select('mirror','Spion',['Standard','Sport']);
+ if(tab==='glass')h=`<div class="option"><label>Warna kaca</label><div class="swatches">${['#1b2b38','#303b47','#657985','#101010','#526c76'].map(c=>`<button class="swatch ${state.glass===c?'sel':''}" data-glass="${c}" style="background:${c}"></button>`).join('')}</div></div>`;
+ if(tab==='text')h=`<div class="option"><label>Tulisan kaca depan</label><input type="text" id="frontText" maxlength="24" value="${escapeHtml(state.frontText)}" placeholder="STREET CULTURE"></div><div class="option"><label>Tulisan panel samping</label><input type="text" id="sideText" maxlength="24" value="${escapeHtml(state.sideText)}" placeholder="GARAGE 27"></div><div class="option"><label>Warna tulisan</label><input type="color" id="textColor" value="${state.textColor}"></div>`;
+ $('options').innerHTML=h;
+ $('options').querySelectorAll('[data-paint]').forEach(b=>b.onclick=()=>{state.paint=b.dataset.paint;state.paintName=palette.find(x=>x[1]===state.paint)[0];buildCar();summary();renderOptions()});
+ $('options').querySelectorAll('[data-glass]').forEach(b=>b.onclick=()=>{state.glass=b.dataset.glass;buildCar();renderOptions()});
+ $('options').querySelectorAll('[data-key]').forEach(el=>el.onchange=()=>{state[el.dataset.key]=el.value;buildCar();summary()});
+ if($('customPaint'))$('customPaint').oninput=e=>{state.paint=e.target.value;state.paintName='Custom';buildCar();summary()};
+ for(const [id,key] of [['frontText','frontText'],['sideText','sideText'],['textColor','textColor']])if($(id))$(id).oninput=e=>{state[key]=e.target.value;buildCar()};
+}
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderOptions()});
+let theta=.72,phi=1.05,dist=9;
+function cameraSet(){camera.position.set(dist*Math.sin(phi)*Math.sin(theta),dist*Math.cos(phi),dist*Math.sin(phi)*Math.cos(theta));camera.lookAt(0,1,0)}
+function preset(v){theta=v==='front'?0:v==='side'?Math.PI/2:v==='rear'?Math.PI:0;phi=v==='top'?.12:1.20;dist=v==='top'?11:9;cameraSet();$('hud').textContent='GARAGE · '+v.toUpperCase()}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.remove('active'));b.classList.add('active');preset(b.dataset.view)});
+$('resetView').onclick=()=>{theta=.72;phi=1.05;dist=9;cameraSet()};
+let dragging=false,lx=0,ly=0;const canvas=$('canvas');
+canvas.addEventListener('pointerdown',e=>{dragging=true;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;theta-=(e.clientX-lx)*.008;phi=Math.max(.22,Math.min(1.5,phi+(e.clientY-ly)*.008));lx=e.clientX;ly=e.clientY;cameraSet()});
+canvas.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(5,Math.min(16,dist+e.deltaY*.009));cameraSet()},{passive:false});
+function resize(){const r=$('viewer').getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe($('viewer'));
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('reset').onclick=()=>{state={...initial};$('brand').value=state.brand;fillModels();buildCar();summary();renderOptions();$('status').textContent='Modifikasi direset.'};
+$('save').onclick=()=>{const a=JSON.parse(localStorage.getItem('icms-v3')||'[]');a.push({...state,date:new Date().toISOString()});localStorage.setItem('icms-v3',JSON.stringify(a));$('status').textContent=`Build tersimpan di browser. Total ${a.length}.`};
+$('saved').onclick=()=>{const a=JSON.parse(localStorage.getItem('icms-v3')||'[]');$('status').textContent=a.length?`${a.length} build tersimpan. Terakhir: ${a.at(-1).brand} ${a.at(-1).model}.`:'Belum ada build tersimpan.'};
+$('png').onclick=()=>{renderer.render(scene,camera);const a=document.createElement('a');a.download=`ICMS-V3-${state.brand}-${state.model}.png`.replaceAll(' ','-');a.href=renderer.domElement.toDataURL('image/png');a.click();$('status').textContent='PNG berhasil diekspor.'};
+fillBrands();buildCar();summary();renderOptions();
+function animate(){requestAnimationFrame(animate);renderer.render(scene,camera)}resize();cameraSet();animate();
 </script></body></html>
