@@ -25,7 +25,7 @@ input[type=color]{width:100%;height:39px;border:1px solid var(--line);border-rad
 @media(max-width:850px){main{grid-template-columns:1fr;padding:9px}.viewer{height:47vh;min-height:300px}header{padding:12px}.brand{font-size:13px}}
 </style></head>
 <body>
-<header><div><div class="brand">INDONESIAN CAR MODIFICATION SIMULATOR</div><div class="sub">V3.0 · REALISTIC VEHICLE & MODULAR PARTS</div></div><div class="sub">GENERATION SERIES 2022–2023</div></header>
+<header><div><div class="brand">INDONESIAN CAR MODIFICATION SIMULATOR</div><div class="sub">V3.1 · GLB/GLTF ASSET INTEGRATION PREP</div></div><div class="sub">GENERATION SERIES 2022–2023</div></header>
 <main>
 <section>
  <div class="viewer" id="viewer"><canvas id="canvas"></canvas><div class="hud" id="hud">GARAGE · FRONT LEFT</div><div class="hint">Geser untuk rotasi 360° · Scroll untuk zoom</div></div>
@@ -37,11 +37,12 @@ input[type=color]{width:100%;height:39px;border:1px solid var(--line);border-rad
  <button class="active" data-tab="paint">🎨 Cat</button><button data-tab="wheel">◉ Velg & Ban</button><button data-tab="front">💡 Depan</button><button data-tab="body">🚘 Body Kit</button><button data-tab="glass">▣ Kaca</button><button data-tab="text">✎ Tulisan</button></div><div id="options"></div></section>
  <section class="panel"><h2>03 · RINGKASAN BUILD</h2><div class="summary"><div><small>Mobil</small><strong id="sModel"></strong></div><div><small>Cat</small><strong id="sPaint"></strong></div><div><small>Velg</small><strong id="sWheel"></strong></div><div><small>Body kit</small><strong id="sKit"></strong></div></div>
  <div class="actions"><button class="btn" id="reset">Reset Modifikasi</button><button class="btn primary" id="save">Simpan Build</button><button class="btn primary" id="png">Export PNG</button><button class="btn" id="saved">Cek Simpanan</button></div><div class="status" id="status">Pilih kendaraan dan mulai modifikasi.</div>
- <div class="notice">V3.0 menggunakan geometri prosedural dengan siluet dan detail berbeda per model, serta komponen modular yang bisa ditukar. Ini belum merupakan replika CAD/OEM presisi. Aset GLB/GLTF khusus akan menjadi tahap berikutnya untuk mencapai realisme game komersial.</div>
+ <div class="notice">V3.1 siap memuat model GLB dari folder assets/cars. Jika file belum tersedia, preview geometri tetap digunakan. Untuk penggantian komponen independen, aset perlu memiliki mesh terpisah dan nama node sesuai panduan README.</div>
  </section>
 </aside></main>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 const $=id=>document.getElementById(id);
 const catalog={
  Toyota:{
@@ -89,7 +90,7 @@ function makeWheel(x,z,scale){
  if(state.wheel==='Deep Dish 5 Spoke'){const lip=addMesh(group,new THREE.TorusGeometry(.37,.035,8,48),mat('#e0e4e8',.2,.9),face,0,0,0,Math.PI/2,0)}
  if(state.tire==='Off Road'){for(let i=0;i<18;i++){const a=i*Math.PI/9;box(group,.12,.045,.13,Math.sign(x)*.12,Math.sin(a)*.56,Math.cos(a)*.56,mat('#202328',.95)).rotation.x=-a}}
 }
-function buildCar(){
+function buildProceduralCar(){
  while(car.children.length){const o=car.children[0];car.remove(o);o.traverse?.(n=>{n.geometry?.dispose();if(n.material)(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{m.map?.dispose();m.dispose()})})}
  const type=catalog[state.brand][state.model].type;
  const dims={
@@ -144,6 +145,66 @@ function buildCar(){
  if(state.spoiler!=='Standard'){const wingW=state.spoiler==='GT Wing'?1.58:1.16;box(car,wingW,.065,.24,0,type==='sedan'?1.35:1.80,-half*.91,dark);if(state.spoiler==='GT Wing'){box(car,.07,.28,.07,-wingW*.38,1.55,-half*.89,dark);box(car,.07,.28,.07,wingW*.38,1.55,-half*.89,dark)}}
  makeText(state.frontText,0,glassY,half*.49+.035,0,W*.66);makeText(state.sideText,W*.515+.03,1.02,0,Math.PI/2,.95);
 }
+// Optional GLB/GLTF asset integration. If a model file is not present,
+// the procedural preview remains visible. Asset files are intentionally not bundled.
+const gltfLoader = new GLTFLoader();
+let assetLoadToken = 0;
+const vehicleAssetPaths = {
+ 'Toyota|Avanza': 'assets/cars/toyota-avanza/model.glb',
+ 'Toyota|Innova Zenix': 'assets/cars/toyota-innova-zenix/model.glb',
+ 'Honda|Brio': 'assets/cars/honda-brio/model.glb',
+ 'Honda|Civic': 'assets/cars/honda-civic/model.glb',
+ 'Mitsubishi|Xpander': 'assets/cars/mitsubishi-xpander/model.glb'
+};
+function clearCarGroup(){
+ while(car.children.length){const o=car.children[0];car.remove(o);o.traverse?.(n=>{n.geometry?.dispose();if(n.material)(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{m.map?.dispose();m.dispose()})})}
+}
+function applyNamedAssetMaterials(root){
+ root.traverse(node=>{
+  if(!node.isMesh || !node.material) return;
+  const n=(node.name+' '+(node.material.name||'')).toLowerCase();
+  const mats=Array.isArray(node.material)?node.material:[node.material];
+  if(/body|paint|exterior|carros/.test(n)){
+   node.material=mats.map(m=>{const c=m.clone();if(c.color)c.color.set(state.paint);return c});
+   if(!Array.isArray(node.material))node.material=node.material[0];
+  } else if(/glass|window|windshield/.test(n)){
+   node.material=mats.map(m=>{const c=m.clone();if(c.color)c.color.set(state.glass);if('roughness' in c)c.roughness=.18;return c});
+   if(!Array.isArray(node.material))node.material=node.material[0];
+  }
+ });
+}
+async function tryLoadVehicleAsset(token){
+ const key=state.brand+'|'+state.model, path=vehicleAssetPaths[key];
+ if(!path) return;
+ try{
+  const check=await fetch(path,{method:'HEAD',cache:'no-store'});
+  if(!check.ok) return; // No asset uploaded yet: keep the procedural model.
+  gltfLoader.load(path,gltf=>{
+   if(token!==assetLoadToken)return;
+   const root=gltf.scene;
+   const bounds=new THREE.Box3().setFromObject(root);
+   const size=bounds.getSize(new THREE.Vector3());
+   const maxDim=Math.max(size.x,size.y,size.z);
+   if(!Number.isFinite(maxDim)||maxDim<=0)return;
+   const scale=4.5/maxDim;root.scale.setScalar(scale);
+   const scaledBounds=new THREE.Box3().setFromObject(root);
+   const center=scaledBounds.getCenter(new THREE.Vector3());
+   root.position.x-=center.x;root.position.z-=center.z;root.position.y-=scaledBounds.min.y;
+   applyNamedAssetMaterials(root);
+   clearCarGroup();car.add(root);
+   $('status').textContent='Model 3D eksternal berhasil dimuat.';
+  },undefined,error=>{
+   console.warn('GLB load failed; using procedural fallback:',error);
+   if(token===assetLoadToken)$('status').textContent='Aset GLB gagal dimuat; memakai model preview sementara.';
+  });
+ }catch(error){console.info('No external GLB yet; procedural fallback active.');}
+}
+function buildCar(){
+ const token=++assetLoadToken;
+ buildProceduralCar();
+ tryLoadVehicleAsset(token);
+}
+
 function summary(){$('sModel').textContent=state.brand+' '+state.model;$('sPaint').textContent=state.paintName;$('sWheel').textContent=state.wheel;$('sKit').textContent=state.spoiler+' / '+state.fender}
 function fillBrands(){$('brand').innerHTML=Object.keys(catalog).map(b=>`<option>${b}</option>`).join('');$('brand').value=state.brand;fillModels()}
 function fillModels(){$('model').innerHTML=Object.keys(catalog[state.brand]).map(m=>`<option>${m}</option>`).join('');if(!catalog[state.brand][state.model])state.model=Object.keys(catalog[state.brand])[0];$('model').value=state.model;$('modelInfo').textContent=catalog[state.brand][state.model].desc+' · '+catalog[state.brand][state.model].year}
