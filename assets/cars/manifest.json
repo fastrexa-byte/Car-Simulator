@@ -1,0 +1,11 @@
+{
+  "format": "GLB preferred; GLTF with all referenced textures also supported after updating index.html path",
+  "vehicles": [
+    {"brand":"Toyota","model":"Avanza","path":"assets/cars/toyota-avanza/model.glb","status":"awaiting-user-licensed-asset"},
+    {"brand":"Toyota","model":"Innova Zenix","path":"assets/cars/toyota-innova-zenix/model.glb","status":"awaiting-user-licensed-asset"},
+    {"brand":"Honda","model":"Brio","path":"assets/cars/honda-brio/model.glb","status":"awaiting-license-verification-and-asset"},
+    {"brand":"Honda","model":"Civic","path":"assets/cars/honda-civic/model.glb","status":"awaiting-user-licensed-asset"},
+    {"brand":"Mitsubishi","model":"Xpander","path":"assets/cars/mitsubishi-xpander/model.glb","status":"awaiting-correct-2022-facelift-asset"}
+  ],
+  "meshNamingContract": ["BODY_PAINT","GLASS","WHEEL_FL","WHEEL_FR","WHEEL_RL","WHEEL_RR","RIM_FL","RIM_FR","RIM_RL","RIM_RR","BRAKE_FL","BRAKE_FR","BRAKE_RL","BRAKE_RR","HEADLIGHT_L","HEADLIGHT_R","TAILLIGHT_L","TAILLIGHT_R","GRILLE","FRONT_BUMPER","REAR_BUMPER","SPOILER","FENDER_FL","FENDER_FR","FENDER_RL","FENDER_RR","MIRROR_L","MIRROR_R"]
+}
